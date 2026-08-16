@@ -2,7 +2,7 @@
   "mcpServers": {
     "designpowers-accessibility": {
       "command": "node",
-      "args": ["mcp-tools/accessibility/server.js"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-tools/accessibility/server.js"]
     }
   }
 }
