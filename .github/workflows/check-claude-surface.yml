@@ -39,3 +39,16 @@ jobs:
         run: bash scripts/check-claude-surface.sh
       - name: Live MCP handshake (what Claude does)
         run: node mcp-tools/accessibility/verify-mcp.mjs node mcp-tools/accessibility/server.js
+
+      # The step above runs from the repo root, so a cwd-relative path in
+      # .mcp.json would resolve and pass. An installed plugin is launched from
+      # the user's project instead, so the path must survive a foreign cwd.
+      - name: Live MCP handshake from a foreign cwd (what an installed plugin does)
+        run: |
+          server="$(node -e '
+            const cfg = require("./.mcp.json").mcpServers["designpowers-accessibility"];
+            process.stdout.write(cfg.args[0].replace("${CLAUDE_PLUGIN_ROOT}", process.cwd()));
+          ')"
+          probe="$PWD/mcp-tools/accessibility/verify-mcp.mjs"
+          cd "$(mktemp -d)"
+          node "$probe" node "$server"
